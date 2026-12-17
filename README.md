@@ -231,6 +231,32 @@ disabled using max_retries=0 so the service controls retry
 decisions and avoids unexpected delays and additional costs.
 Provider timeouts are mapped to HTTP 504.
 
+## M6 – Output Checks
+
+The service validates model responses before returning them
+to the user.
+
+- Rejects blank answers when the outcome is answered.
+- Rejects answers with missing or invalid citations.
+- Ensures citations belong to the selected evidence.
+- Clears answers and citations when evidence is insufficient.
+- Returns HTTP 502 for invalid model outputs.
+
+### Test Results
+
+- Unit tests: 3 passed.
+- API and adapter tests: 2 passed.
+- Total: 5 passed.
+
+### Why does a valid citation ID still not prove the claim?
+
+A valid citation ID confirms that the referenced passage was
+included in the selected evidence. However, the model may
+misinterpret the passage, omit important conditions, or generate
+unsupported claims. For example, a policy stating that selected
+mall branches open on Saturday does not mean that all branches
+are open. Claim review is necessary to verify that each statement
+is supported by the cited evidence.
 
 
 
