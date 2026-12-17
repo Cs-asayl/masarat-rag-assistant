@@ -95,4 +95,61 @@ The health endpoint checks whether the service is ready, the index is loaded, th
 
 A timeout is a technical failure where the model provider does not respond within the configured time limit. It returns HTTP 504. Insufficient evidence means the service completed the request successfully but the available evidence was not enough to answer the question. These outcomes must be distinguished to ensure correct error handling.
 
+## M2 – Document Ingestion and Indexing
+
+The persistent ChromaDB index was built from 17 policy documents,
+producing 38 passages using the all-MiniLM-L6-v2 embedding model.
+
+Each passage retains its source metadata for traceability.
+The index manifest records the build timestamp, encoder, document
+versions, chunk count, and SHA-256 source checksums.
+
+### Verification Results
+
+- Provenance unit test: Passed
+- Indexed passages: 38
+- Source documents: 17
+- Asset verification: Passed
+- Problems detected: None
+
+### Why rebuild the index from scratch?
+
+Rebuilding the index from scratch ensures that it matches the source
+documents, prevents leftover passages from deleted or modified files,
+and supports reproducibility and reliable verification.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Masarat Bank and all policy content are fictional and for training only.
