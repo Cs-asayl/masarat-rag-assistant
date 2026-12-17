@@ -258,7 +258,37 @@ mall branches open on Saturday does not mean that all branches
 are open. Claim review is necessary to verify that each statement
 is supported by the cited evidence.
 
+## M7 – Trusted Identity and Document Access
 
+The service verifies user identity before retrieving documents.
+Access permissions are determined by verified roles.
+
+- Customers can access public documents only.
+- Staff can access public and staff-only documents.
+- Missing authentication returns HTTP 401.
+- Caller-provided role headers are ignored.
+
+### Authentication and Authorization
+
+Authentication verifies who the user is.
+Authorization determines which documents the user can access.
+
+### Why trust X-MS-CLIENT-PRINCIPAL only with Easy Auth?
+
+This header can be trusted only when Azure Easy Auth is enabled
+and all application traffic passes through its authentication
+boundary. Otherwise, callers could supply forged identity
+headers and gain unauthorized access.
+
+### Test Results
+
+- Identity and access control tests: 4 passed.
+- Full test suite: 27 passed.
+- Failed tests: 0.
+- Execution time: 5.58 seconds.
+
+All tests were executed locally using test fixtures and
+a simulated OpenAI-compatible server.
 
 
 
