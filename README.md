@@ -118,7 +118,38 @@ Rebuilding the index from scratch ensures that it matches the source
 documents, prevents leftover passages from deleted or modified files,
 and supports reproducibility and reliable verification.
 
+## M3 – Retrieve Eligible Evidence
 
+Metadata filtering is applied inside the ChromaDB query before
+ranking to retrieve only current and authorized passages.
+
+### Startup Checks
+
+- Verified that the index manifest exists.
+- Confirmed that the embedding backend matches the index.
+- Confirmed that the collection and manifest contain 38 passages.
+
+### Retrieval Test Results
+
+The filter unit test passed successfully.
+
+For the returned cheque fee question, the unfiltered search
+ranked the superseded v2.0 policy first. After filtering,
+the current v3.0 policy ranked first, and restricted passages
+were excluded.
+
+For the fee reversal query:
+
+- Customer: 5 public passages and 0 staff-only passages.
+- Staff: 3 public passages and 2 staff-only passages.
+- Both searches returned only current documents.
+
+### Why filter before ranking?
+
+Filtering before ranking prevents unauthorized or outdated
+passages from entering retrieval results, prompts and traces.
+It also ensures that the top-ranked results are selected
+from eligible documents.
 
 
 
