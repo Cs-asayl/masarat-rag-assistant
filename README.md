@@ -151,6 +151,53 @@ passages from entering retrieval results, prompts and traces.
 It also ensures that the top-ranked results are selected
 from eligible documents.
 
+## M4 – Context Selection
+
+The context selection function keeps complete passages in ranking
+order while respecting the word budget. Passages that do not fit
+are omitted and their IDs are recorded.
+
+### Unit Test
+
+The context selection test passed successfully.
+
+| Word Budget | Selected Passages | Used Words |
+|---|---|---|
+| 80 | 1 | 60 |
+| 250 | 3 | 242 |
+
+### API Experiment – C04
+
+Question: Are branches open on Saturday?
+
+| Metric | Budget 40 | Budget 250 |
+|---|---|---|
+| Retrieved passages | 5 | 5 |
+| Selected passages | 1 | 5 |
+| Omitted passages | 4 | 0 |
+| Used words | 36 | 150 |
+| Outcome | Answered | Answered |
+| Grounded | True | True |
+
+Both experiments returned the correct answer using the fixture model.
+The first passage contained the complete answer in 36 words,
+so it fitted within both budgets.
+
+A smaller budget can exclude important evidence and affect answer
+quality. The original budget was restored to 250 words after testing.
+
+### Why keep whole passages?
+
+Truncating a passage may remove important conditions or exceptions
+and change the meaning of a banking policy.
+
+### Why use tokens in production?
+
+Word counts provide a simple approximation of context size.
+Production systems use token counts because language models process
+text as tokens, and a single word may contain multiple tokens.
+Token counting provides more accurate control over context limits
+and generation costs.
 
 
 
