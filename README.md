@@ -199,6 +199,37 @@ text as tokens, and a single word may contain multiple tokens.
 Token counting provides more accurate control over context limits
 and generation costs.
 
+## M5 – Grounded Prompt and Output Parsing
+
+The service separates trusted system instructions from user
+questions and retrieved evidence. Each evidence passage is
+labelled with its chunk ID and document version.
+
+The model output is parsed and validated to ensure that it
+contains a valid status, an answer string and a list of citations.
+
+### Test Results
+
+- Prompt separation: 1 passed.
+- Malformed output handling: 4 passed.
+- Fenced JSON parsing: 1 passed.
+- OpenAI adapter tests: 2 passed.
+
+All eight tests passed using local testing without a live API key.
+
+### Model Adapters
+
+FixtureAdapter simulates model responses and failures locally.
+
+OpenAIAdapter handles communication with OpenAI-compatible
+providers and processes their responses.
+
+### Timeout and Retry Handling
+
+The default timeout is 20 seconds. Automatic SDK retries are
+disabled using max_retries=0 so the service controls retry
+decisions and avoids unexpected delays and additional costs.
+Provider timeouts are mapped to HTTP 504.
 
 
 
