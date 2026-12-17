@@ -1,0 +1,15 @@
+.git
+.github
+.env
+*.env
+.venv
+__pycache__
+.pytest_cache
+artifacts
+reports
+tests
+docs
+deploy
+tokens.cloud.json
+*.md
+!data/**/*.md

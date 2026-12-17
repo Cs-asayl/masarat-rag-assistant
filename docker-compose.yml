@@ -1,0 +1,19 @@
+# Local run of the packaged image. Secrets come from your shell or a local .env (never committed).
+services:
+  api:
+    build:
+      context: .
+      args:
+        EMBEDDING_BACKEND: minilm
+    image: masarat-rag:local
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      APP_ENV: local
+      AUTH_MODE: local_tokens
+      CHROMA_PATH: /app/artifacts/chroma
+      MANIFEST_PATH: /app/artifacts/index_manifest.json
+    volumes:
+      - ./data/identity:/app/data/identity:ro   # local fixture only, never baked into the image

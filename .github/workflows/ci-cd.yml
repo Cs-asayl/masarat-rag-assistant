@@ -1,0 +1,59 @@
+# CI/CD: Verify -> Build -> Publish -> Deploy -> Smoke test
+# Auth to Azure uses OpenID Connect (federated credentials) - no stored Azure passwords.
+# Repository secrets (IDs, not passwords): AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID
+# Repository variables: ACR, RG, APP, IMAGE_REPO
+name: ci-cd
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements-dev.txt
+      - name: Unit + API tests (offline encoder, fixture model)
+        run: pytest -q
+
+  deliver:
+    needs: verify
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+      - name: Build and publish image
+        run: |
+          TAG=sha-${GITHUB_SHA::7}
+          az acr login -n "${{ vars.ACR }}"
+          docker build -t "${{ vars.ACR }}.azurecr.io/${{ vars.IMAGE_REPO }}:$TAG" .
+          docker push "${{ vars.ACR }}.azurecr.io/${{ vars.IMAGE_REPO }}:$TAG"
+          DIGEST=$(az acr repository show -n "${{ vars.ACR }}" --image "${{ vars.IMAGE_REPO }}:$TAG" --query digest -o tsv)
+          echo "DIGEST=$DIGEST" >> "$GITHUB_ENV"
+      - name: Deploy new revision by digest
+        run: |
+          az containerapp update -g "${{ vars.RG }}" -n "${{ vars.APP }}" \
+            --image "${{ vars.ACR }}.azurecr.io/${{ vars.IMAGE_REPO }}@${DIGEST}" \
+            --revision-suffix "r${GITHUB_RUN_NUMBER}"
+      - name: Smoke test readiness (keep or roll back on observed checks)
+        run: |
+          REV=$(az containerapp show -g "${{ vars.RG }}" -n "${{ vars.APP }}" --query properties.latestRevisionName -o tsv)
+          for i in $(seq 1 30); do
+            STATE=$(az containerapp revision show -g "${{ vars.RG }}" -n "${{ vars.APP }}" --revision "$REV" --query properties.healthState -o tsv)
+            echo "revision=$REV health=$STATE"; [ "$STATE" = "Healthy" ] && exit 0; sleep 10
+          done
+          echo "Revision not healthy - investigate system logs and roll back"; exit 1

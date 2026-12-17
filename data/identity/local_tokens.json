@@ -1,0 +1,17 @@
+{
+  "_comment": "LOCAL CLASSROOM FIXTURE ONLY. Never deploy these tokens. Cloud uses platform identity (Easy Auth / Entra ID).",
+  "tokens": {
+    "local-customer-token-sara": {
+      "user_id": "cust-sara-001",
+      "roles": [
+        "customer"
+      ]
+    },
+    "local-staff-token-faisal": {
+      "user_id": "staff-faisal-017",
+      "roles": [
+        "staff"
+      ]
+    }
+  }
+}

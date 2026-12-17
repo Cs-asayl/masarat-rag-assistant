@@ -1,0 +1,16 @@
+.env
+*.env
+!.env.example
+artifacts/
+reports/
+__pycache__/
+.pytest_cache/
+.venv/
+tokens.cloud.json
+deploy/azure/config.env
+deploy/azure/app.rendered.yaml
+deploy/azure/last_digest.txt
+deploy/azure/last_url.txt
+deploy/azure/roles.json
+
+.ipynb_checkpoints/
