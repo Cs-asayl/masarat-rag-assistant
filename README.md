@@ -22,7 +22,17 @@ make eval                         # writes reports/verdict_ledger_*.csv
 ```
 
 ## Request path
-`Request → Identify (verified) → Validate → Retrieve eligible (Chroma where-filter) → Select whole passages (budget) → Generate (JSON contract) → Check citations/blank → Respond (+ request ID)`
+
+```mermaid
+flowchart TD
+    A[User Request - POST /ask] --> B[Verify Identity]
+    B --> C[Validate Question]
+    C --> D[Retrieve Eligible Passages]
+    D --> E[Select Context Within Budget]
+    E --> F[Generate Answer]
+    F --> G[Validate Answer and Citations]
+    G --> H[Return Response with Request ID]
+```
 
 ## Repository layout
 | Path | Purpose |
@@ -37,12 +47,52 @@ make eval                         # writes reports/verdict_ledger_*.csv
 | `.github/workflows/ci-cd.yml` | Verify → Build → Publish → Deploy → Smoke test (OIDC) |
 
 ## Error contract
-| Status | Category | Meaning |
+
+| HTTP Status | Error Category | Cause | Caller Action |
+|---|---|---|---|
+| 400 | invalid_input | Missing, blank or oversized question | Correct the input and resubmit |
+| 401 | unauthenticated | Missing or invalid authentication | Sign in using the approved authentication method |
+| 503 | configuration | Missing API key, unavailable index or encoder mismatch | Check the service configuration or contact the administrator |
+| 504 | provider_timeout | The model provider exceeded the timeout | Retry once, then escalate with the request ID |
+| 502 | provider_error | Blank or malformed response or invalid citation | Trace the request ID and investigate the provider response |
+
+
+## Configuration and Secrets
+
+| Setting | Type | Purpose |
 |---|---|---|
-| 400 | `invalid_input` | Blank, missing or overlong question |
-| 401 | `unauthenticated` | No verified identity |
-| 503 | `configuration` | Missing key, index or encoder mismatch |
-| 504 | `provider_timeout` | Model call timed out — retry once |
-| 502 | `provider_error` | Malformed/blank output or invalid citation |
+| APP_ENV | Config | Application environment |
+| SERVICE_STAGE | Config | Current service stage |
+| LOG_LEVEL | Config | Logging level |
+| DEBUG_TRACE | Config | Enable debugging information |
+| LLM_PROVIDER | Config | Select the model provider |
+| MODEL_ROUTE | Config | Model name or deployment route |
+| LLM_API_KEY | Secret | Authenticate with the model provider |
+| LLM_BASE_URL | Config | Model provider base URL |
+| AZURE_OPENAI_ENDPOINT | Config | Azure OpenAI endpoint |
+| AZURE_OPENAI_API_VERSION | Config | Azure OpenAI API version |
+| LLM_TIMEOUT_SECONDS | Config | Maximum waiting time for the model |
+| LLM_MAX_OUTPUT_TOKENS | Config | Maximum generated tokens |
+| FIXTURE_FAULT | Config | Simulate model failures for testing |
+| CHROMA_PATH | Config | Vector database storage path |
+| CHROMA_COLLECTION | Config | ChromaDB collection name |
+| MANIFEST_PATH | Config | Index manifest location |
+| EMBEDDING_BACKEND | Config | Embedding model backend |
+| TOP_K | Config | Number of retrieved passages |
+| CONTEXT_BUDGET_WORDS | Config | Maximum context word count |
+| MAX_PROMPT_CHARS | Config | Maximum question length |
+| AUTH_MODE | Config | Authentication method |
+| LOCAL_TOKENS_FILE | Config | Local authentication fixture path |
+| ROLE_ACCESS_MAP | Config | Document permissions for each role |
+
+## Service Contract Questions
+
+### Why does /health never call the model?
+
+The health endpoint checks whether the service is ready, the index is loaded, the encoder matches, and the model adapter is configured. It avoids calling the model to reduce latency, prevent unnecessary costs, and avoid dependency on external services during health checks.
+
+### Why does a timeout return 504 and not insufficient_evidence?
+
+A timeout is a technical failure where the model provider does not respond within the configured time limit. It returns HTTP 504. Insufficient evidence means the service completed the request successfully but the available evidence was not enough to answer the question. These outcomes must be distinguished to ensure correct error handling.
 
 Masarat Bank and all policy content are fictional and for training only.
