@@ -292,7 +292,68 @@ a simulated OpenAI-compatible server.
 
 
 
+## M8 – Service Evaluation and Verdict Ledger
 
+The service was evaluated using a fixture model, simulated
+provider failures, and a live GPT-4o mini model through OpenRouter.
+
+### Evaluation Results
+
+| Evaluation | Pass | Rework | Not Observed | Blockers |
+|---|---:|---:|---:|---:|
+| Fixture Model | 10 | 1 | 1 | 0 |
+| Timeout Simulation | 1 | 0 | 0 | 0 |
+| Live Model | 11 | 0 | 1 | 0 |
+
+### Findings and Rework
+
+C02 received a Rework verdict during fixture evaluation because
+the answer omitted the SAR 5,000 average balance waiver condition.
+
+The proposed fix was to include both the monthly fee and its
+waiver condition. The live model returned both facts correctly.
+
+C12 was evaluated separately using a simulated timeout and
+correctly returned HTTP 504 with provider_timeout.
+
+### Claim Review
+
+Answered cases were reviewed against their cited source passages.
+The review included supporting source quotations and identified
+missing conditions and incomplete answers.
+
+### Request ID Tracing
+
+| Request ID | Role | HTTP | Outcome | Citation | Latency |
+|---|---|---|---|---|---|
+| eval-c02 | Customer | 200 | answered | PUB-002-v3.0-S1 | 1374 ms |
+| eval-c07 | Staff | 200 | answered | STF-001-v1.4-S1 | 1524 ms |
+| eval-c10 | Anonymous | 401 | unauthenticated | None | N/A |
+
+#### Log Evidence
+
+- eval-c02: Customer request successfully answered using
+  the current fee policy. Five passages were selected,
+  using 127 of 250 available words.
+
+- eval-c07: Authorized staff request successfully retrieved
+  internal fee reversal information. Five passages were
+  selected, using 148 of 250 available words.
+
+- eval-c10: The request was rejected due to a missing bearer
+  token before document retrieval or model generation.
+
+### Deployment Gate
+
+No blockers were detected during the evaluation runs.
+The timeout scenario was verified separately.
+The live evaluation passed all 11 regular cases.
+
+### Evaluation Reports
+
+- verdict_ledger_20261217-164609_reviewed.csv
+- verdict_ledger_fault_20261220-072932_reviewed.csv
+- verdict_ledger_20261220-075028_reviewed.csv
 
 
 

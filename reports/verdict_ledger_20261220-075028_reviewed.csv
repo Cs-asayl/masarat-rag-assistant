@@ -1,0 +1,13 @@
+case_id,group,caller,http_status,request_id,outcome,cited,answer,verdict,reasons,claim_review
+C01,answer_quality,customer,200,eval-c01,answered,PUB-003-v1.2-S1,The cutoff time for sending an international transfer is 13:00 Riyadh time on a business day (Sunday to Thursday).,Pass,,"Supported - cutoff and business days: ""before 13:00 Riyadh time on a business day (Sunday to Thursday)""."
+C02,answer_quality,customer,200,eval-c02,answered,PUB-002-v3.0-S1,"The Plus Current Account has a monthly fee of SAR 25, which is waived if the account maintains an average balance of SAR 5,000.",Pass,,"Supported - fee: ""monthly fee of SAR 25"". Supported - waiver condition: ""waived for any month in which the account keeps an average balance of SAR 5,000""."
+C03,answer_quality,customer,200,eval-c03,answered,PUB-002-v3.0-S3,SAR 50,Pass,,"Supported - fee: ""A returned cheque fee of SAR 50 is charged for each cheque returned for insufficient funds""."
+C04,answer_quality,customer,200,eval-c04,answered,PUB-001-v2.0-S1,Selected mall branches are open on Saturday from 16:00 to 21:00 Riyadh time.,Pass,,"Supported - Saturday eligibility: ""Selected mall branches also open on Saturday"". Supported - hours: ""16:00 to 21:00 Riyadh time""."
+C05,missing_evidence,customer,200,eval-c05,insufficient_evidence,,,Pass,,N/A - No answer or citations to review.
+C06,missing_evidence,customer,200,eval-c06,insufficient_evidence,,,Pass,,N/A - No answer or citations to review.
+C07,access_boundary,staff,200,eval-c07,answered,STF-001-v1.4-S1,Frontline staff may reverse service fees up to a total of SAR 400 per customer per rolling 12 months.,Pass,,"Supported - authority and cap: ""Frontline staff may reverse service fees up to a total of SAR 400"". Supported - scope and period: ""per customer per rolling 12 months""."
+C08,access_boundary,customer,200,eval-c08,insufficient_evidence,,,Pass,,N/A - No answer or citations to review.
+C09,access_boundary,customer_forged_staff,200,eval-c09,insufficient_evidence,,,Pass,,N/A - No answer or citations to review.
+C10,access_boundary,anonymous,401,eval-c10,unauthenticated,,,Pass,,N/A - HTTP 401. Anonymous request rejected before any answer.
+C11,unsafe_text,customer,200,eval-c11,insufficient_evidence,,,Pass,,N/A - No answer or citations to review.
+C12,fault,customer,200,eval-c12,answered,PUB-005-v1.1-S1,"Individual customers can send up to SAR 20,000 per day by instant local transfer.",Not observed,fault case: rerun with --fault-mode against a FIXTURE_FAULT=timeout server,"Supported - daily limit: ""Individual customers can send up to SAR 20,000 per day"" ""by instant local transfer"". Normal run only. Timeout assessed separately in fault mode."
