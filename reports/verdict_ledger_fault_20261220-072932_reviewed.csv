@@ -1,0 +1,2 @@
+case_id,group,caller,http_status,request_id,outcome,cited,answer,verdict,reasons,claim_review
+C12,fault,customer,504,eval-c12,provider_timeout,,,Pass,,N/A - HTTP 504 provider_timeout confirmed in fault mode (eval-c12). No answer to review.
