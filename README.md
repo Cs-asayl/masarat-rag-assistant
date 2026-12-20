@@ -356,7 +356,93 @@ The live evaluation passed all 11 regular cases.
 - verdict_ledger_20261220-075028_reviewed.csv
 
 
+## M9 — Docker Containerization
 
+### Objective
+
+Package the Masarat RAG service into a portable Docker image
+with reproducible dependencies, a persistent ChromaDB index,
+and secure runtime configuration.
+
+### Build Configuration
+
+- Base image: python:3.12-slim
+- Platform: linux/amd64
+- Image name: masarat-rag:m9
+- Image ID: sha256:06f09c53bf53ba2916c02474d424749746f25d6cabc73feaaa8d7df106b0980b
+- Image size: 1.19 GB (1,188,086,915 bytes)
+- Content size: 342 MB
+- Runtime user: app (UID 10001)
+- Local port: 8001
+- Container port: 8000
+
+### Build Issue and Resolution
+
+The initial Docker build failed during document ingestion because
+the installed tokenizers package lacked enable_truncation.
+
+The issue was resolved by pinning tokenizers==0.21.4 in
+requirements.txt, matching the working local environment.
+
+The subsequent Docker build completed successfully.
+
+### Health Verification
+
+- Status: ok
+- Stage: rag_v1
+- Encoder: chroma-onnx/all-MiniLM-L6-v2
+- Indexed passages: 38
+
+### Security Verification
+
+The container runs as a non-root user.
+
+Command: docker exec masarat id
+
+Output:
+uid=10001(app) gid=10001(app) groups=10001(app)
+
+- The .env file is excluded through .dockerignore.
+- Local identity files are mounted read-only at runtime.
+- Docker history and image inspection showed no matches
+  for the OpenRouter key prefix or LLM_API_KEY assignment.
+- The container evaluation used the fixture provider.
+
+### Evaluation Results
+
+| Verdict | M8 Local Fixture | M9 Docker Fixture |
+|---------|------------------|-------------------|
+| Pass | 10 | 10 |
+| Rework | 1 | 1 |
+| Not observed | 1 | 1 |
+| Blockers | 0 | 0 |
+
+The container evaluation reproduced the M8 fixture verdicts.
+
+C02 retained the partial answer missing the SAR 5,000 condition.
+C12 requires a separate simulated timeout evaluation.
+
+### Image vs Container
+
+A Docker image is a packaged template containing the application,
+dependencies, embedding model and approved document index.
+
+A container is a running instance of that image with its own
+runtime configuration and process.
+
+### Build Time vs Runtime
+
+Build time:
+- Install pinned dependencies.
+- Copy application code and policy documents.
+- Create the non-root user.
+- Download the embedding model and build the ChromaDB index.
+
+Runtime:
+- Configure the model provider and authentication mode.
+- Supply secrets when required.
+- Mount local identity files for testing.
+- Start FastAPI and serve incoming requests.
 
 
 

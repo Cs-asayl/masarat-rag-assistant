@@ -5,3 +5,4 @@ uvicorn[standard]==0.54.0
 pydantic-settings==2.16.4
 openai==3.72.0
 pyyaml==6.0.3
+tokenizers==0.21.4
